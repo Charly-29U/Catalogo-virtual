@@ -1,0 +1,23 @@
+# Environment and local configuration
+.env
+.env.*
+!.env.example
+
+# Vercel local files
+.vercel/
+
+# Dependencies and build artifacts
+node_modules/
+dist/
+coverage/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
