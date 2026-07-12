@@ -1,23 +1,31 @@
-# Environment and local configuration
+# ─── Environment & secrets ───
 .env
-.env.*
+.env.local
+.env.*.local
 !.env.example
 
-# Vercel local files
+# ─── Vercel local state ───
 .vercel/
 
-# Dependencies and build artifacts
+# ─── Dependencies & build artifacts ───
 node_modules/
 dist/
 coverage/
+.cache/
 
-# Operating system and editor files
+# ─── Operating system files ───
 .DS_Store
 Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# ─── Editor & IDE files ───
 .idea/
 .vscode/
 *.swp
+*.swo
+*~
 
-# Logs
+# ─── Logs ───
 *.log
 npm-debug.log*
