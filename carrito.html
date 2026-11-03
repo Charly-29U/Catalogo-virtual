@@ -1,1 +1,137 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carrito | Catálogo</title><link rel="stylesheet" href="css/catalogo.css"></head><body><header class="nav"><a class="brand" href="/">CATÁLOGO</a><a href="/">Seguir comprando</a></header><main class="layout"><section><h1>Tu carrito</h1><div id="items"></div></section><aside class="cartbox"><h2>Resumen</h2><p>Total <strong id="total"></strong></p><button id="clear" class="btn alt">Vaciar carrito</button><button id="checkout" class="btn">Finalizar pedido por WhatsApp</button></aside></main><script src="config.js"></script><script type="module">import{db}from'./supabase.js';import{getCart,mutate,clear}from'./js/catalogo.js';const $=s=>document.querySelector(s),f=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP'}).format(n);let settings={};function draw(){const cart=getCart(),total=cart.reduce((sum,p)=>sum+p.precio*p.cantidad,0);$('#items').innerHTML=cart.map(p=>`<div class="item"><img src="${p.imagen||'assets/producto.svg'}" alt=""><div><b>${p.nombre}</b><p>${f(p.precio*p.cantidad)}</p><div class="qty"><button data-id="${p.id}" data-change="-1">−</button>${p.cantidad}<button data-id="${p.id}" data-change="1">+</button><button data-id="${p.id}" data-change="remove">Eliminar</button></div></div></div>`).join('')||'<p>Tu carrito está vacío.</p>';$('#total').textContent=f(total);$('#checkout').disabled=!cart.length}try{const{data,error}=await db().from('configuracion').select('*').eq('id','negocio').maybeSingle();if(error)throw error;settings=data||{};draw();$('#items').onclick=e=>{const button=e.target.closest('[data-id]');if(!button)return;const product=getCart().find(p=>p.id===button.dataset.id);if(button.dataset.change==='remove')mutate(product.id,-product.cantidad);else mutate(product.id,Number(button.dataset.change));draw()};$('#clear').onclick=()=>{clear();draw()};$('#checkout').onclick=()=>{const cart=getCart(),total=cart.reduce((sum,p)=>sum+p.precio*p.cantidad,0),phone=(settings.telefono_whatsapp||'').replace(/\D/g,'');if(!phone)return alert('WhatsApp aún no está configurado por el negocio.');const lines=['Hola.','Quiero realizar el siguiente pedido.',''];cart.forEach(p=>lines.push('----------------------------------',`Producto: ${p.nombre}`,`Cantidad: ${p.cantidad}`,`Precio: ${f(p.precio)}`,`Subtotal: ${f(p.precio*p.cantidad)}`));lines.push('----------------------------------','',`TOTAL: ${f(total)}`,'','Muchas gracias.');window.open(`https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`,'_blank','noopener')};}catch(error){$('#items').textContent=error.message}</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Tu carrito de compras en Maison Rose Books.">
+  <title>Carrito | Maison Rose Books</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/catalogo.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="/"><img src="assets/logo.png" alt="Maison Rose">Maison Rose</a>
+  <nav class="navlinks">
+    <a href="/">← Seguir comprando</a>
+  </nav>
+</header>
+
+<main class="layout">
+  <section>
+    <div class="section-header" style="text-align:left;padding:24px 0 16px">
+      <div class="section-tag" style="text-align:left">Tu selección</div>
+      <h2 style="font-size:1.8rem">Tu carrito</h2>
+    </div>
+    <div id="items"></div>
+  </section>
+  <aside class="cartbox">
+    <h2>Resumen del pedido</h2>
+    <p>Total <strong id="total"></strong></p>
+    <button id="clear" class="btn alt">Vaciar carrito</button>
+    <button id="checkout" class="btn">💬 Finalizar por WhatsApp</button>
+  </aside>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">
+    <img src="assets/logo.png" alt="Maison Rose">
+    <span>Maison Rose</span>
+  </div>
+  <p>Libros, accesorios y anchetas de regalo<br>para los momentos más especiales.</p>
+  <p class="footer-copy">© 2025 Maison Rose Books. Todos los derechos reservados.</p>
+</footer>
+
+<script src="config.js"></script>
+<script type="module">
+import { db } from './supabase.js';
+import { getCart, mutate, clear } from './js/catalogo.js';
+
+const $ = s => document.querySelector(s);
+const f = n => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(n);
+let settings = {};
+
+function draw() {
+  const cart = getCart();
+  const total = cart.reduce((sum, p) => sum + p.precio * p.cantidad, 0);
+
+  $('#items').innerHTML = cart.map(p => `
+    <div class="item">
+      <img src="${p.imagen || 'assets/producto.svg'}" alt="">
+      <div>
+        <b>${p.nombre}</b>
+        <p>${f(p.precio * p.cantidad)}</p>
+        <div class="qty">
+          <button data-id="${p.id}" data-change="-1">−</button>
+          ${p.cantidad}
+          <button data-id="${p.id}" data-change="1">+</button>
+          <button data-id="${p.id}" data-change="remove">Eliminar</button>
+        </div>
+      </div>
+    </div>
+  `).join('') || '<p style="text-align:center;color:#8c6d70;padding:40px">Tu carrito está vacío. <a href="/" style="color:#c4838b;text-decoration:underline">Explorar productos</a></p>';
+
+  $('#total').textContent = f(total);
+  $('#checkout').disabled = !cart.length;
+}
+
+try {
+  const { data, error } = await db().from('configuracion').select('*').eq('id', 'negocio').maybeSingle();
+  if (error) throw error;
+  settings = data || {};
+
+  draw();
+
+  $('#items').onclick = e => {
+    const button = e.target.closest('[data-id]');
+    if (!button) return;
+    const product = getCart().find(p => p.id === button.dataset.id);
+    if (button.dataset.change === 'remove') mutate(product.id, -product.cantidad);
+    else mutate(product.id, Number(button.dataset.change));
+    draw();
+  };
+
+  $('#clear').onclick = () => { clear(); draw(); };
+
+  $('#checkout').onclick = () => {
+    const cart = getCart();
+    const total = cart.reduce((sum, p) => sum + p.precio * p.cantidad, 0);
+    const phone = (settings.telefono_whatsapp || '').replace(/\D/g, '');
+    if (!phone) return alert('WhatsApp aún no está configurado por el negocio.');
+
+    const rose = '🌹';
+    const pkg = '📦';
+    const money = '💰';
+    const heart = '💖';
+    const lines = [
+      'Hola, Maison Rose ' + rose,
+      'Quiero realizar el siguiente pedido:',
+      ''
+    ];
+    cart.forEach(p => lines.push(
+      '----------------------------------',
+      pkg + ' ' + p.nombre,
+      '   Cantidad: ' + p.cantidad,
+      '   Precio: ' + f(p.precio),
+      '   Subtotal: ' + f(p.precio * p.cantidad)
+    ));
+    lines.push(
+      '----------------------------------',
+      '',
+      money + ' TOTAL: ' + f(total),
+      '',
+      'Muchas gracias! ' + heart
+    );
+
+    window.open(
+      `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`,
+      '_blank',
+      'noopener'
+    );
+  };
+} catch (error) {
+  $('#items').textContent = error.message;
+}
+</script>
+</body>
+</html>

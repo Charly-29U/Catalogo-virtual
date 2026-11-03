@@ -1,1 +1,227 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Catálogo online de productos"><title>Catálogo</title><link rel="stylesheet" href="css/catalogo.css"></head><body><header class="nav"><a class="brand" href="/">CATÁLOGO</a><nav class="navlinks"><a href="categorias.html">Categorías</a><a href="contacto.html">Contacto</a><a class="cart" href="carrito.html">Carrito <b data-cart-count>0</b></a></nav></header><main><section class="hero"><p>Compra simple, rápida y segura</p><h1>Encuentra lo que necesitas.</h1></section><section class="filters"><input id="search" placeholder="Buscar productos" aria-label="Buscar productos"><select id="category" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select><select id="order" aria-label="Ordenar productos"><option value="new">Más recientes</option><option value="low">Menor precio</option><option value="high">Mayor precio</option></select></section><div id="products" class="grid" aria-live="polite"></div></main><script src="config.js"></script><script type="module">import{load,card,add,nav}from'./js/catalogo.js';const $=s=>document.querySelector(s);let all=[];function render(){const q=$('#search').value.toLowerCase(),category=$('#category').value,order=$('#order').value;const list=all.filter(p=>(p.nombre+p.descripcion).toLowerCase().includes(q)&&(!category||p.categoria_id===category));list.sort((a,b)=>order==='low'?a.precio-b.precio:order==='high'?b.precio-a.precio:Date.parse(b.fecha_creacion)-Date.parse(a.fecha_creacion));$('#products').innerHTML=list.map(card).join('')||'<p>No hay productos que coincidan.</p>'}try{const{categorias,productos}=await load();all=productos;$('#category').innerHTML+=(categorias||[]).map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('');const selected=new URLSearchParams(location.search).get('categoria');if(selected)$('#category').value=selected;['search','category','order'].forEach(key=>$('#'+key).addEventListener(key==='search'?'input':'change',render));$('#products').onclick=e=>{const button=e.target.closest('[data-add]');if(button){add(all.find(p=>p.id===button.dataset.add));nav()}};render();nav()}catch(error){$('#products').textContent=error.message}</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Maison Rose Books — Libros, accesorios y anchetas de regalo para celebraciones especiales. Tu tienda favorita.">
+  <title>Maison Rose Books — Libros, Accesorios & Regalos</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/catalogo.css">
+</head>
+<body>
+
+<!-- ═══ NAVEGACIÓN ═══ -->
+<header class="nav">
+  <a class="brand" href="/">
+    <img src="assets/logo.png" alt="Maison Rose">
+    Maison Rose
+  </a>
+  <nav class="navlinks">
+    <a href="#productos">Productos</a>
+    <a href="categorias.html">Categorías</a>
+    <a href="contacto.html">Contacto</a>
+    <a class="cart" href="carrito.html">Carrito <b data-cart-count>0</b></a>
+  </nav>
+</header>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <img class="hero-bg" src="assets/hero-books.jpg" alt="">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-badge">✦ Tu tienda favorita ✦</span>
+    <h1>Libros, regalos y detalles que <em>enamoran</em></h1>
+    <p class="hero-sub">Descubre nuestra colección de libros, accesorios únicos y anchetas de regalo perfectas para cada celebración especial.</p>
+    <div class="hero-actions">
+      <a href="#productos" class="hero-btn primary">Explorar productos</a>
+      <a href="contacto.html" class="hero-btn secondary">Escríbenos →</a>
+    </div>
+  </div>
+</section>
+
+<main>
+
+<!-- ═══ BENEFICIOS ═══ -->
+<div class="features-bar">
+  <div class="feature-item fade-up">
+    <span class="feature-icon">📚</span>
+    <h4>Libros Seleccionados</h4>
+    <p>Títulos cuidadosamente elegidos para ti</p>
+  </div>
+  <div class="feature-item fade-up">
+    <span class="feature-icon">🎀</span>
+    <h4>Anchetas de Regalo</h4>
+    <p>Perfectas para fiestas y celebraciones</p>
+  </div>
+  <div class="feature-item fade-up">
+    <span class="feature-icon">💝</span>
+    <h4>Accesorios Únicos</h4>
+    <p>Detalles especiales de uso personal</p>
+  </div>
+  <div class="feature-item fade-up">
+    <span class="feature-icon">🚚</span>
+    <h4>Pedido por WhatsApp</h4>
+    <p>Compra fácil y personalizada</p>
+  </div>
+</div>
+
+<!-- ═══ CATEGORÍAS DESTACADAS ═══ -->
+<div class="section-header">
+  <div class="section-tag">Nuestras colecciones</div>
+  <h2>Encuentra lo que buscas</h2>
+  <p>Desde libros que inspiran hasta anchetas que sorprenden, tenemos algo para cada ocasión.</p>
+</div>
+
+<div class="featured-cats" id="feat-cats">
+  <a class="feat-card" href="categorias.html">
+    <img src="assets/cat-libros.jpg" alt="Libros">
+    <div class="feat-card-overlay"></div>
+    <div class="feat-card-info">
+      <small>Colección</small>
+      <h3>Libros</h3>
+      <p>Historias que inspiran, enseñan y emocionan.</p>
+      <span class="feat-card-arrow">Explorar →</span>
+    </div>
+  </a>
+  <a class="feat-card" href="categorias.html">
+    <img src="assets/cat-anchetas.jpg" alt="Anchetas de Regalo">
+    <div class="feat-card-overlay"></div>
+    <div class="feat-card-info">
+      <small>Para celebrar</small>
+      <h3>Anchetas de Regalo</h3>
+      <p>Sorprende en cumpleaños, bodas y fechas especiales.</p>
+      <span class="feat-card-arrow">Explorar →</span>
+    </div>
+  </a>
+  <a class="feat-card" href="categorias.html">
+    <img src="assets/cat-accesorios.jpg" alt="Accesorios">
+    <div class="feat-card-overlay"></div>
+    <div class="feat-card-info">
+      <small>Uso personal</small>
+      <h3>Accesorios</h3>
+      <p>Detalles únicos que complementan tu estilo.</p>
+      <span class="feat-card-arrow">Explorar →</span>
+    </div>
+  </a>
+</div>
+
+<!-- ═══ CATÁLOGO ═══ -->
+<div class="divider" id="productos">✦ CATÁLOGO ✦</div>
+
+<div class="section-header">
+  <div class="section-tag">Novedades</div>
+  <h2>Nuestros productos</h2>
+  <p>Explora todo nuestro catálogo y agrega lo que te guste al carrito.</p>
+</div>
+
+<section class="filters">
+  <input id="search" placeholder="🔍 Buscar productos…" aria-label="Buscar productos">
+  <select id="category" aria-label="Filtrar por categoría">
+    <option value="">Todas las categorías</option>
+  </select>
+  <select id="order" aria-label="Ordenar productos">
+    <option value="new">Más recientes</option>
+    <option value="low">Menor precio</option>
+    <option value="high">Mayor precio</option>
+  </select>
+</section>
+
+<div id="products" class="grid" aria-live="polite"></div>
+
+<!-- ═══ CTA BANNER ═══ -->
+<div class="cta-banner">
+  <h2>¿Buscas un regalo especial? 🎁</h2>
+  <p>Escríbenos por WhatsApp y te ayudamos a armar la ancheta perfecta para tu celebración.</p>
+  <a href="contacto.html" class="btn">Contáctanos</a>
+</div>
+
+</main>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  <div class="footer-brand">
+    <img src="assets/logo.png" alt="Maison Rose">
+    <span>Maison Rose</span>
+  </div>
+  <p>Libros, accesorios y anchetas de regalo<br>para los momentos más especiales.</p>
+  <nav class="footer-links">
+    <a href="/">Productos</a>
+    <a href="categorias.html">Categorías</a>
+    <a href="contacto.html">Contacto</a>
+  </nav>
+  <p class="footer-copy">© 2025 Maison Rose Books. Todos los derechos reservados.</p>
+</footer>
+
+<!-- ═══ SCRIPTS ═══ -->
+<script src="config.js"></script>
+<script type="module">
+import { load, card, add, nav } from './js/catalogo.js';
+
+const $ = s => document.querySelector(s);
+let all = [];
+
+function render() {
+  const q = $('#search').value.toLowerCase();
+  const category = $('#category').value;
+  const order = $('#order').value;
+  const list = all.filter(p =>
+    (p.nombre + p.descripcion).toLowerCase().includes(q) &&
+    (!category || p.categoria_id === category)
+  );
+  list.sort((a, b) =>
+    order === 'low' ? a.precio - b.precio :
+    order === 'high' ? b.precio - a.precio :
+    Date.parse(b.fecha_creacion) - Date.parse(a.fecha_creacion)
+  );
+  $('#products').innerHTML = list.map(card).join('') ||
+    '<p style="text-align:center;color:#8c6d70;padding:40px;grid-column:1/-1">No hay productos que coincidan con tu búsqueda.</p>';
+}
+
+try {
+  const { categorias, productos } = await load();
+  all = productos;
+
+  // Populate category filter
+  $('#category').innerHTML += (categorias || [])
+    .map(c => `<option value="${c.id}">${c.nombre}</option>`)
+    .join('');
+
+  // Link featured category cards to actual categories
+  const catMap = {};
+  (categorias || []).forEach(c => {
+    const name = c.nombre.toLowerCase();
+    if (name.includes('libro')) catMap.libros = c.id;
+    else if (name.includes('ancheta') || name.includes('regalo')) catMap.anchetas = c.id;
+    else if (name.includes('accesorio')) catMap.accesorios = c.id;
+  });
+
+  const featCards = document.querySelectorAll('.feat-card');
+  if (catMap.libros && featCards[0]) featCards[0].href = `/?categoria=${catMap.libros}`;
+  if (catMap.anchetas && featCards[1]) featCards[1].href = `/?categoria=${catMap.anchetas}`;
+  if (catMap.accesorios && featCards[2]) featCards[2].href = `/?categoria=${catMap.accesorios}`;
+
+  // Pre-select category from URL
+  const selected = new URLSearchParams(location.search).get('categoria');
+  if (selected) $('#category').value = selected;
+
+  // Event listeners
+  ['search', 'category', 'order'].forEach(key =>
+    $('#' + key).addEventListener(key === 'search' ? 'input' : 'change', render)
+  );
+
+  $('#products').onclick = e => {
+    const button = e.target.closest('[data-add]');
+    if (button) {
+      add(all.find(p => p.id === button.dataset.add));
+      nav();
+    }
+  };
+
+  render();
+  nav();
+} catch (error) {
+  $('#products').textContent = error.message;
+}
+</script>
+</body>
+</html>

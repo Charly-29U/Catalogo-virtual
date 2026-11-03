@@ -1,1 +1,109 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Producto | Catálogo</title><link rel="stylesheet" href="css/catalogo.css"></head><body><header class="nav"><a class="brand" href="/">CATÁLOGO</a><a class="cart" href="carrito.html">Carrito <b data-cart-count>0</b></a></header><main><section id="detail" class="detail"></section><h2>Relacionados</h2><div id="related" class="grid"></div></main><script src="config.js"></script><script type="module">import{db}from'./supabase.js';import{add,nav,card}from'./js/catalogo.js';const id=new URLSearchParams(location.search).get('id'),$=s=>document.querySelector(s),f=n=>new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP'}).format(n);try{const client=db();const[{data:p,error},{data:settings}]=await Promise.all([client.from('productos').select('*,categorias(nombre),producto_imagenes(url,orden)').eq('id',id).single(),client.from('configuracion').select('telefono_whatsapp').eq('id','negocio').maybeSingle()]);if(error)throw error;const photos=[p.imagen,...(p.producto_imagenes||[]).sort((a,b)=>a.orden-b.orden).map(x=>x.url)].filter(Boolean);const phone=(settings?.telefono_whatsapp||'').replace(/\D/g,'');$('#detail').innerHTML=`<div>${photos.length?`<img src="${photos[0]}" alt="${p.nombre}">`:''}</div><div><small>${p.categorias?.nombre||''}</small><h1>${p.nombre}</h1><h2>${f(p.precio)}</h2><p>${p.descripcion}</p><p>${p.stock?`Stock disponible: ${p.stock}`:'AGOTADO'}</p><button class="btn" id="add" ${p.stock?'':'disabled'}>Agregar al carrito</button>${phone?` <a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent('Hola, quiero comprar '+p.nombre)}">Comprar por WhatsApp</a>`:''}</div>`;$('#add')?.addEventListener('click',()=>{add(p);nav()});const{data:related}=await client.from('productos').select('*,categorias(nombre)').eq('activo',true).eq('categoria_id',p.categoria_id).neq('id',p.id).limit(4);$('#related').innerHTML=(related||[]).map(card).join('');nav()}catch(error){$('#detail').textContent=error.message}</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Detalle de producto — Maison Rose Books">
+  <title>Producto | Maison Rose Books</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/catalogo.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="/"><img src="assets/logo.png" alt="Maison Rose">Maison Rose</a>
+  <nav class="navlinks">
+    <a href="/">Productos</a>
+    <a href="categorias.html">Categorías</a>
+    <a class="cart" href="carrito.html">Carrito <b data-cart-count>0</b></a>
+  </nav>
+</header>
+
+<main>
+  <section id="detail" class="detail"></section>
+
+  <div class="section-header">
+    <div class="section-tag">También te puede gustar</div>
+    <h2>Productos relacionados</h2>
+  </div>
+  <div id="related" class="grid"></div>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">
+    <img src="assets/logo.png" alt="Maison Rose">
+    <span>Maison Rose</span>
+  </div>
+  <p>Libros, accesorios y anchetas de regalo<br>para los momentos más especiales.</p>
+  <nav class="footer-links">
+    <a href="/">Productos</a>
+    <a href="categorias.html">Categorías</a>
+    <a href="contacto.html">Contacto</a>
+  </nav>
+  <p class="footer-copy">© 2025 Maison Rose Books. Todos los derechos reservados.</p>
+</footer>
+
+<script src="config.js"></script>
+<script type="module">
+import { db } from './supabase.js';
+import { add, nav, card } from './js/catalogo.js';
+
+const id = new URLSearchParams(location.search).get('id');
+const $ = s => document.querySelector(s);
+const f = n => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(n);
+
+try {
+  const client = db();
+  const [{ data: p, error }, { data: settings }] = await Promise.all([
+    client.from('productos').select('*,categorias(nombre),producto_imagenes(url,orden)').eq('id', id).single(),
+    client.from('configuracion').select('telefono_whatsapp').eq('id', 'negocio').maybeSingle()
+  ]);
+  if (error) throw error;
+
+  const photos = [p.imagen, ...(p.producto_imagenes || []).sort((a, b) => a.orden - b.orden).map(x => x.url)].filter(Boolean);
+  const phone = (settings?.telefono_whatsapp || '').replace(/\D/g, '');
+
+  // Update page title
+  document.title = `${p.nombre} | Maison Rose Books`;
+
+  $('#detail').innerHTML = `
+    <div>${photos.length ? `<img src="${photos[0]}" alt="${p.nombre}">` : ''}</div>
+    <div>
+      <small>${p.categorias?.nombre || ''}</small>
+      <h1>${p.nombre}</h1>
+      <h2>${f(p.precio)}</h2>
+      <p>${p.descripcion}</p>
+      <p style="font-size:0.85rem;color:${p.stock ? '#067647' : '#b42318'};font-weight:600">
+        ${p.stock ? `✓ Disponible (${p.stock} en stock)` : '✕ AGOTADO'}
+      </p>
+      <button class="btn" id="add" ${p.stock ? '' : 'disabled'} style="padding:14px 32px;border-radius:99px">
+        🛒 Agregar al carrito
+      </button>
+      ${phone ? `
+        <a class="btn alt" target="_blank" rel="noopener" 
+           href="https://wa.me/${phone}?text=${encodeURIComponent('Hola Maison Rose 🌹 Quiero comprar: ' + p.nombre)}"
+           style="padding:14px 32px;border-radius:99px">
+          💬 Comprar por WhatsApp
+        </a>
+      ` : ''}
+    </div>
+  `;
+
+  $('#add')?.addEventListener('click', () => { add(p); nav(); });
+
+  const { data: related } = await client
+    .from('productos')
+    .select('*,categorias(nombre)')
+    .eq('activo', true)
+    .eq('categoria_id', p.categoria_id)
+    .neq('id', p.id)
+    .limit(4);
+
+  $('#related').innerHTML = (related || []).map(card).join('');
+  nav();
+} catch (error) {
+  $('#detail').textContent = error.message;
+}
+</script>
+</body>
+</html>

@@ -81,13 +81,17 @@ export async function load() {
 export function card(product) {
   return `<article class="product">
   <img loading="lazy" src="${esc(product.imagen || 'assets/producto.svg')}" alt="${esc(product.nombre)}">
-  <small>${esc(product.categorias?.nombre || 'Sin categoría')}</small>
-  <h3>${esc(product.nombre)}</h3>
-  <p>${esc(product.descripcion).slice(0, 90)}</p>
-  <span class="price">${fmt(product.precio)}</span>
-  <small>${product.stock ? 'Stock: ' + product.stock : 'AGOTADO'}</small>
-  <a class="btn alt" href="producto.html?id=${product.id}">Ver más</a>
-  <button class="btn" data-add="${product.id}" ${product.stock ? '' : 'disabled'}>Agregar</button>
+  <div class="product-body">
+    <small>${esc(product.categorias?.nombre || 'Sin categoría')}</small>
+    <h3>${esc(product.nombre)}</h3>
+    <p>${esc(product.descripcion).slice(0, 80)}</p>
+    <span class="price">${fmt(product.precio)}</span>
+    <small class="stock-info">${product.stock ? 'Disponible' : 'AGOTADO'}</small>
+    <div class="product-actions">
+      <a class="btn alt" href="producto.html?id=${product.id}">Ver más</a>
+      <button class="btn" data-add="${product.id}" ${product.stock ? '' : 'disabled'}>Agregar</button>
+    </div>
+  </div>
 </article>`;
 }
 

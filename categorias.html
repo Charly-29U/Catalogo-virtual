@@ -1,1 +1,70 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Categorías | Catálogo</title><link rel="stylesheet" href="css/catalogo.css"></head><body><header class="nav"><a class="brand" href="/">CATÁLOGO</a><nav class="navlinks"><a href="/">Productos</a><a href="contacto.html">Contacto</a><a class="cart" href="carrito.html">Carrito <b data-cart-count>0</b></a></nav></header><main><section class="hero"><p>Explora por colección</p><h1>Categorías</h1></section><div id="categories" class="grid"></div></main><script src="config.js"></script><script type="module">import{db}from'./supabase.js';import{nav}from'./js/catalogo.js';const root=document.querySelector('#categories');try{const{data,error}=await db().from('categorias').select('id,nombre').order('nombre');if(error)throw error;root.innerHTML=(data||[]).map(c=>`<a class="product category-card" href="/?categoria=${c.id}"><h2>${c.nombre}</h2><p>Ver productos de esta categoría →</p></a>`).join('')||'<p>No hay categorías disponibles.</p>';nav()}catch(error){root.textContent=error.message}</script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explora nuestras colecciones de libros, accesorios y anchetas de regalo.">
+  <title>Categorías | Maison Rose Books</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="css/catalogo.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="/"><img src="assets/logo.png" alt="Maison Rose">Maison Rose</a>
+  <nav class="navlinks">
+    <a href="/">Productos</a>
+    <a href="contacto.html">Contacto</a>
+    <a class="cart" href="carrito.html">Carrito <b data-cart-count>0</b></a>
+  </nav>
+</header>
+
+<main>
+  <div class="section-header" style="padding-top:48px">
+    <div class="section-tag">Nuestras colecciones</div>
+    <h2>Categorías</h2>
+    <p>Explora por colección y encuentra exactamente lo que buscas.</p>
+  </div>
+
+  <div id="categories" class="grid"></div>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand">
+    <img src="assets/logo.png" alt="Maison Rose">
+    <span>Maison Rose</span>
+  </div>
+  <p>Libros, accesorios y anchetas de regalo<br>para los momentos más especiales.</p>
+  <nav class="footer-links">
+    <a href="/">Productos</a>
+    <a href="categorias.html">Categorías</a>
+    <a href="contacto.html">Contacto</a>
+  </nav>
+  <p class="footer-copy">© 2025 Maison Rose Books. Todos los derechos reservados.</p>
+</footer>
+
+<script src="config.js"></script>
+<script type="module">
+import { db } from './supabase.js';
+import { nav } from './js/catalogo.js';
+
+const root = document.querySelector('#categories');
+
+try {
+  const { data, error } = await db().from('categorias').select('id,nombre').order('nombre');
+  if (error) throw error;
+
+  root.innerHTML = (data || []).map(c => `
+    <a class="product category-card" href="/?categoria=${c.id}">
+      <h2>${c.nombre}</h2>
+      <p>Ver productos de esta categoría →</p>
+    </a>
+  `).join('') || '<p style="text-align:center;color:#8c6d70;padding:40px;grid-column:1/-1">No hay categorías disponibles.</p>';
+
+  nav();
+} catch (error) {
+  root.textContent = error.message;
+}
+</script>
+</body>
+</html>

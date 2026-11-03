@@ -1,7 +1,9 @@
 /**
- * config.js — Placeholder de configuración en tiempo de ejecución.
+ * config.js — Configuración de Supabase.
  *
- * La configuración real se sirve desde /api/config (Vercel serverless).
- * Este archivo existe para compatibilidad con las etiquetas <script src="config.js">
- * presentes en los HTML. No contiene ninguna credencial.
+ * Para desarrollo local y producción.
  */
+window.__SUPABASE_CONFIG__ = {
+  url: 'https://sfcddjwmrmdhewrcgzft.supabase.co',
+  anonKey: 'sb_publishable_eP-jMWzfpee6ePIhQZV8OQ_KGNBQmb3'
+};

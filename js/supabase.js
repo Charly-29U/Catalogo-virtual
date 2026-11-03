@@ -1,24 +1,34 @@
 /**
  * js/supabase.js — Cliente compartido de Supabase.
  *
- * Obtiene las credenciales públicas (URL y anon key) desde la ruta
- * serverless /api/config que expone las variables de entorno de Vercel.
- * Nunca contiene claves directamente en el código fuente.
+ * Usa las credenciales desde config.js (cargado antes via <script>).
+ * Fallback a /api/config para compatibilidad con Vercel.
  */
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const response = await fetch('/api/config', { cache: 'no-store' });
-if (!response.ok) {
-  throw new Error('No se pudo cargar la configuración de Supabase.');
+let url, anonKey;
+
+// Intentar obtener config desde window (config.js)
+if (window.__SUPABASE_CONFIG__?.url && window.__SUPABASE_CONFIG__?.anonKey) {
+  url = window.__SUPABASE_CONFIG__.url;
+  anonKey = window.__SUPABASE_CONFIG__.anonKey;
+} else {
+  // Fallback: obtener desde API serverless (Vercel)
+  const response = await fetch('/api/config', { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error('No se pudo cargar la configuración de Supabase.');
+  }
+  const config = await response.json();
+  url = config.url;
+  anonKey = config.anonKey;
 }
 
-const config = await response.json();
-if (!config.url || !config.anonKey) {
+if (!url || !anonKey) {
   throw new Error('La configuración de Supabase está incompleta.');
 }
 
 /** Instancia singleton del cliente Supabase. */
-export const supabase = createClient(config.url, config.anonKey);
+export const supabase = createClient(url, anonKey);
 
 /** Devuelve la instancia del cliente Supabase. */
 export function db() {
